@@ -32,8 +32,8 @@ if ($documentXml.Contains('STUDENT-AUTHORED SECTION')) {
     throw 'Sections 1.2 and 2.2 still contain student-authored placeholders. Complete them before packaging.'
 }
 
-if (-not (Test-Path -LiteralPath $reportPdf -PathType Leaf)
-        -or (Get-Item $report).LastWriteTimeUtc -gt (Get-Item $reportPdf).LastWriteTimeUtc) {
+if ((-not (Test-Path -LiteralPath $reportPdf -PathType Leaf)) -or
+        ((Get-Item $report).LastWriteTimeUtc -gt (Get-Item $reportPdf).LastWriteTimeUtc)) {
     $word = New-Object -ComObject Word.Application
     try {
         $word.Visible = $false
