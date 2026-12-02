@@ -10,10 +10,14 @@ import com.cjlu.hotel.ui.LoginFrame;
 import com.cjlu.hotel.ui.MainFrame;
 
 import javax.imageio.ImageIO;
+import javax.swing.AbstractButton;
 import javax.swing.JDialog;
 import javax.swing.JFrame;
+import javax.swing.JTable;
 import javax.swing.SwingUtilities;
 import javax.swing.UIManager;
+import java.awt.Component;
+import java.awt.Container;
 import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
@@ -48,9 +52,22 @@ public final class UiSnapshotGenerator {
 
             MainFrame main = new MainFrame(context, staff);
             paint(main, output.resolve("dashboard.png"));
+            showSection(main, "Bookings");
+            paint(main, output.resolve("bookings.png"));
+            showSection(main, "Reports");
+            paint(main, output.resolve("reports.png"));
 
             BookingDialog dialog = new BookingDialog(main, context);
-            paint(dialog, output.resolve("booking-step-1.png"));
+            dialog.setModal(false);
+            dialog.setVisible(true);
+            dialog.validate();
+            paintVisible(dialog, output.resolve("booking-step-1.png"));
+            JTable guestTable = findVisibleTable(dialog);
+            if (guestTable != null && guestTable.getRowCount() > 0) {
+                guestTable.setRowSelectionInterval(0, 0);
+                clickButton(dialog, "Continue to dates");
+                paintVisible(dialog, output.resolve("booking-step-2.png"));
+            }
             dialog.dispose();
             main.dispose();
         });
@@ -85,17 +102,13 @@ public final class UiSnapshotGenerator {
         frame.setVisible(false);
     }
 
-    private static void paint(JDialog dialog, Path target) {
-        dialog.setModal(false);
-        dialog.setVisible(true);
-        dialog.validate();
+    private static void paintVisible(JDialog dialog, Path target) {
         BufferedImage image = new BufferedImage(
                 dialog.getWidth(), dialog.getHeight(), BufferedImage.TYPE_INT_ARGB);
         Graphics2D graphics = image.createGraphics();
         dialog.paintAll(graphics);
         graphics.dispose();
         write(image, target);
-        dialog.setVisible(false);
     }
 
     private static void write(BufferedImage image, Path target) {
@@ -104,5 +117,37 @@ public final class UiSnapshotGenerator {
         } catch (IOException e) {
             throw new IllegalStateException("Could not save screenshot " + target, e);
         }
+    }
+
+    private static void showSection(MainFrame frame, String text) {
+        clickButton(frame, text);
+        frame.validate();
+    }
+
+    private static void clickButton(Container root, String text) {
+        for (Component component : root.getComponents()) {
+            if (component instanceof AbstractButton button && text.equals(button.getText())) {
+                button.doClick();
+                return;
+            }
+            if (component instanceof Container child) {
+                clickButton(child, text);
+            }
+        }
+    }
+
+    private static JTable findVisibleTable(Container root) {
+        for (Component component : root.getComponents()) {
+            if (component instanceof JTable table && table.isShowing()) {
+                return table;
+            }
+            if (component instanceof Container child) {
+                JTable nested = findVisibleTable(child);
+                if (nested != null) {
+                    return nested;
+                }
+            }
+        }
+        return null;
     }
 }

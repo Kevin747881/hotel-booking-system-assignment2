@@ -164,6 +164,11 @@ public class MainFrame extends JFrame {
             public void windowClosing(WindowEvent event) {
                 context.eventBus().unsubscribe(eventListener);
             }
+
+            @Override
+            public void windowClosed(WindowEvent event) {
+                context.eventBus().unsubscribe(eventListener);
+            }
         });
     }
 
