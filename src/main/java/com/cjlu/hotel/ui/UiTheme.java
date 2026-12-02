@@ -7,6 +7,8 @@ import javax.swing.border.Border;
 import java.awt.Color;
 import java.awt.Cursor;
 import java.awt.Font;
+import java.awt.Graphics2D;
+import java.awt.RenderingHints;
 
 public final class UiTheme {
 
@@ -44,14 +46,12 @@ public final class UiTheme {
     }
 
     public static JButton button(String text, Color background, Color foreground) {
-        JButton button = new JButton(text);
+        JButton button = new FlatButton(text);
         button.setFont(BODY.deriveFont(Font.BOLD));
         button.setBackground(background);
         button.setForeground(foreground);
         button.setFocusPainted(false);
-        button.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(background, 1, true),
-                BorderFactory.createEmptyBorder(9, 16, 9, 16)));
+        button.setBorder(BorderFactory.createEmptyBorder(10, 16, 10, 16));
         button.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         return button;
     }
@@ -67,5 +67,39 @@ public final class UiTheme {
         label.setFont(SMALL);
         label.setForeground(MUTED);
         return label;
+    }
+
+    private static final class FlatButton extends JButton {
+        private FlatButton(String text) {
+            super(text);
+            setContentAreaFilled(false);
+            setOpaque(false);
+            setRolloverEnabled(true);
+        }
+
+        @Override
+        protected void paintComponent(java.awt.Graphics graphics) {
+            Graphics2D copy = (Graphics2D) graphics.create();
+            copy.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            Color color = getBackground();
+            if (getModel().isPressed()) {
+                color = mix(color, Color.BLACK, 0.12);
+            } else if (getModel().isRollover()) {
+                color = mix(color, Color.WHITE, 0.10);
+            }
+            copy.setColor(color);
+            copy.fillRoundRect(0, 0, getWidth() - 1, getHeight() - 1, 10, 10);
+            copy.setColor(new Color(255, 255, 255, 28));
+            copy.drawRoundRect(0, 0, getWidth() - 1, getHeight() - 1, 10, 10);
+            copy.dispose();
+            super.paintComponent(graphics);
+        }
+
+        private Color mix(Color first, Color second, double ratio) {
+            return new Color(
+                    (int) (first.getRed() * (1 - ratio) + second.getRed() * ratio),
+                    (int) (first.getGreen() * (1 - ratio) + second.getGreen() * ratio),
+                    (int) (first.getBlue() * (1 - ratio) + second.getBlue() * ratio));
+        }
     }
 }
