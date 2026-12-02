@@ -106,10 +106,10 @@ public class JdbcBookingDao implements BookingDao {
             try (PreparedStatement statement = connection.prepareStatement(
                     "SELECT COUNT(*) FROM bookings "
                             + "WHERE room_id = ? AND status IN ('RESERVED', 'CHECKED_IN') "
-                            + "AND check_in <= ? AND check_out >= ?")) {
+                            + "AND check_in < ? AND check_out > ?")) {
                 statement.setString(1, roomId);
-                statement.setDate(2, Date.valueOf(checkIn));
-                statement.setDate(3, Date.valueOf(checkOut));
+                statement.setDate(2, Date.valueOf(checkOut));
+                statement.setDate(3, Date.valueOf(checkIn));
                 try (ResultSet result = statement.executeQuery()) {
                     result.next();
                     return result.getInt(1) > 0;
