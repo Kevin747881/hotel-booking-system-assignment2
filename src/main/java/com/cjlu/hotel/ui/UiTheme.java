@@ -1,0 +1,71 @@
+package com.cjlu.hotel.ui;
+
+import javax.swing.BorderFactory;
+import javax.swing.JButton;
+import javax.swing.JLabel;
+import javax.swing.border.Border;
+import java.awt.Color;
+import java.awt.Cursor;
+import java.awt.Font;
+
+public final class UiTheme {
+
+    public static final Color NAVY = new Color(15, 23, 42);
+    public static final Color NAVY_LIGHT = new Color(30, 41, 59);
+    public static final Color GOLD = new Color(212, 164, 76);
+    public static final Color BACKGROUND = new Color(245, 247, 250);
+    public static final Color SURFACE = Color.WHITE;
+    public static final Color TEXT = new Color(30, 41, 59);
+    public static final Color MUTED = new Color(100, 116, 139);
+    public static final Color BORDER = new Color(226, 232, 240);
+    public static final Color SUCCESS = new Color(22, 128, 91);
+    public static final Color DANGER = new Color(190, 55, 55);
+    public static final Color INFO = new Color(37, 99, 235);
+
+    public static final Font TITLE = new Font("Segoe UI", Font.BOLD, 30);
+    public static final Font HEADING = new Font("Segoe UI", Font.BOLD, 21);
+    public static final Font SUBHEADING = new Font("Segoe UI", Font.BOLD, 15);
+    public static final Font BODY = new Font("Segoe UI", Font.PLAIN, 14);
+    public static final Font SMALL = new Font("Segoe UI", Font.PLAIN, 12);
+
+    private UiTheme() {
+    }
+
+    public static JButton primaryButton(String text) {
+        return button(text, NAVY, Color.WHITE);
+    }
+
+    public static JButton secondaryButton(String text) {
+        return button(text, new Color(235, 239, 245), TEXT);
+    }
+
+    public static JButton dangerButton(String text) {
+        return button(text, new Color(254, 237, 237), DANGER);
+    }
+
+    public static JButton button(String text, Color background, Color foreground) {
+        JButton button = new JButton(text);
+        button.setFont(BODY.deriveFont(Font.BOLD));
+        button.setBackground(background);
+        button.setForeground(foreground);
+        button.setFocusPainted(false);
+        button.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(background, 1, true),
+                BorderFactory.createEmptyBorder(9, 16, 9, 16)));
+        button.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        return button;
+    }
+
+    public static Border cardBorder() {
+        return BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(BORDER, 1, true),
+                BorderFactory.createEmptyBorder(18, 20, 18, 20));
+    }
+
+    public static JLabel mutedLabel(String text) {
+        JLabel label = new JLabel(text);
+        label.setFont(SMALL);
+        label.setForeground(MUTED);
+        return label;
+    }
+}
