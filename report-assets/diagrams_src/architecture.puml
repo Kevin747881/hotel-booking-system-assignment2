@@ -1,0 +1,42 @@
+@startuml
+top to bottom direction
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI"
+skinparam rectangleBorderColor #64748B
+skinparam packageBorderColor #CBD5E1
+skinparam arrowColor #475569
+skinparam nodesep 18
+skinparam ranksep 26
+skinparam shadowing false
+
+title Hotel Booking System - Layered Architecture
+
+rectangle "Swing Presentation\nLoginFrame, MainFrame, panels and BookingDialog" as ui #EEF2F7
+rectangle "Application Services\nAuth, Guest, Room, Booking and Report" as services #E8F1EC
+rectangle "DAO Contracts\nGuestDao, RoomDao, BookingDao, InvoiceDao, StaffDao" as dao #E8EEF9
+rectangle "JDBC Implementations\nPreparedStatement-based Derby DAOs" as jdbc #E8EEF9
+rectangle "Infrastructure\nDatabaseManager Singleton + SchemaInitializer" as db #F5EAF2
+rectangle "Apache Derby Embedded\ndata/hotel-booking-db" as derby #F5EAF2
+
+ui --> services : calls business operations
+services --> dao : depends on interfaces
+jdbc ..|> dao : implements
+jdbc --> db : obtains shared connection
+db --> derby : JDBC
+
+note right of services
+  BookingService opens one transaction
+  for booking, room and invoice writes.
+end note
+
+note left of ui
+  HotelEventBus observers refresh
+  visible data after a mutation.
+end note
+
+note right of dao
+  RoomFactory creates
+  room subclasses.
+end note
+
+@enduml

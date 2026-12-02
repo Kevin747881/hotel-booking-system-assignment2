@@ -1,0 +1,68 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI"
+skinparam entityBackgroundColor #FFFFFF
+skinparam entityBorderColor #64748B
+skinparam arrowColor #475569
+skinparam shadowing false
+
+title Hotel Booking System - Derby Database Schema
+
+entity "STAFF" as staff {
+  * staff_id : VARCHAR(12) <<PK>>
+  --
+  name : VARCHAR(100)
+  phone : VARCHAR(40)
+  username : VARCHAR(50) <<unique>>
+  password : VARCHAR(120)
+}
+
+entity "GUESTS" as guests {
+  * guest_id : VARCHAR(12) <<PK>>
+  --
+  name : VARCHAR(100)
+  phone : VARCHAR(40)
+  id_number : VARCHAR(80) <<unique>>
+  email : VARCHAR(160)
+}
+
+entity "ROOMS" as rooms {
+  * room_id : VARCHAR(12) <<PK>>
+  --
+  room_number : VARCHAR(20) <<unique>>
+  room_type : VARCHAR(20)
+  status : VARCHAR(20)
+}
+
+entity "BOOKINGS" as bookings {
+  * booking_id : VARCHAR(12) <<PK>>
+  --
+  guest_id : VARCHAR(12) <<FK>>
+  room_id : VARCHAR(12) <<FK>>
+  check_in : DATE
+  check_out : DATE
+  status : VARCHAR(20)
+}
+
+entity "INVOICES" as invoices {
+  * invoice_id : VARCHAR(12) <<PK>>
+  --
+  booking_id : VARCHAR(12) <<FK, unique>>
+  room_charge : DECIMAL(12,2)
+  service_charge : DECIMAL(12,2)
+  issued_at : TIMESTAMP
+}
+
+guests ||--o{ bookings
+rooms ||--o{ bookings
+bookings ||--o| invoices
+
+note right of bookings
+  CHECK (check_out > check_in)
+  Active overlap query uses:
+  existing.check_in < new.check_out
+  AND
+  existing.check_out > new.check_in
+end note
+
+@enduml
