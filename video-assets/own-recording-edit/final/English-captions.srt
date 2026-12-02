@@ -1,0 +1,43 @@
+1
+00:00:00,000 --> 00:00:09,434
+This is the Hotel Booking System for Assignment Two. The project uses Java Swing, Apache Derby Embedded and JUnit Four.
+
+2
+00:00:09,584 --> 00:00:22,369
+Gen AI helped map requirements, draft the Swing interface, design the database layer and propose tests. I reviewed the workflow, ran the application and checked the evidence.
+
+3
+00:00:22,519 --> 00:00:34,944
+Three prompts shaped the implementation: design the Swing workflow and service layers; use Derby through DAO interfaces; and create JUnit Four tests for database and booking rules.
+
+4
+00:00:35,094 --> 00:00:41,278
+The build completed successfully with ten tests, zero failures and zero errors.
+
+5
+00:00:57,428 --> 00:01:04,582
+After sign in, the dashboard shows occupancy, active bookings, revenue and room inventory.
+
+6
+00:02:06,232 --> 00:02:12,952
+The booking workflow starts with the guest, then evaluates the requested dates and available rooms.
+
+7
+00:02:42,102 --> 00:02:49,226
+Check in changes the reservation status. Check out creates an invoice and releases the room.
+
+8
+00:03:11,376 --> 00:03:21,046
+The architecture separates Swing views, application services, DAO contracts, JDBC implementations and Derby infrastructure.
+
+9
+00:03:34,196 --> 00:03:47,400
+The first generated overlap query missed a late portion conflict. A regression test exposed the problem, and the corrected half open interval now rejects real overlap while allowing adjacent stays.
+
+10
+00:04:00,550 --> 00:04:08,540
+Derby keeps guests, reservations and invoices in the embedded database, so the data remains after restart.
+
+11
+00:04:08,690 --> 00:04:17,485
+This recording demonstrates the GUI, database persistence, architecture, tests and an AI generated defect that was corrected.

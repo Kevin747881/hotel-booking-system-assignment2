@@ -2,6 +2,16 @@
 
 素材规格：1920 x 1080，11 张章节/说明图片。
 
+## 已生成的成片
+
+- `final/HotelBookingSystem_Narrated.mp4`：4 分 18 秒的完整旁白版，已剪掉原视频结尾的线程警告。
+- `final/English-captions.srt`：英文旁白字幕。
+- `final/image-voiceover.wav`：与成片时间轴对齐的独立旁白音轨。
+- `final/edit-manifest.csv`：每一段的时间范围、类型和来源。
+
+如果只需要继续在剪映中调整，可将完整 MP4 导入剪映。若想重新排列图片和旁白，
+可把 `chapter-slides` 和 `narration` 中的对应文件重新放回轨道。
+
 源视频时长约 4 分 02 秒。原始录屏有实际 GUI 和 Maven 测试画面，适合作为主演示；新增图片用于章节过渡、架构、测试和缺陷说明。
 
 ## 推荐顺序

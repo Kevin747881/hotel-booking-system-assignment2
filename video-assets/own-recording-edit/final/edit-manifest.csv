@@ -1,0 +1,18 @@
+start_seconds,end_seconds,kind,source,duration_seconds
+0.000,9.585,card,01-title,9.585
+9.585,22.519,card,02-ai-role,12.934
+22.519,35.093,card,03-prompts,12.575
+35.093,41.428,card,04-build-test,6.335
+41.428,57.428,clip,Recorded login and dashboard,16.000
+57.428,64.733,card,05-login-dashboard,7.304
+64.733,126.233,clip,Recorded guest and booking workflow,61.500
+126.233,133.102,card,06-guest-booking,6.870
+133.102,162.102,clip,Recorded reservation workflow,29.000
+162.102,169.376,card,07-lifecycle-reports,7.275
+169.376,191.376,clip,Recorded bookings and reports,22.000
+191.376,201.196,card,08-architecture,9.819
+201.196,214.196,clip,Recorded JUnit test run,13.000
+214.196,227.550,card,09-defect-fix,13.354
+227.550,240.550,clip,Recorded application after test run,13.000
+240.550,248.690,card,10-persistence,8.139
+248.690,257.635,card,11-summary,8.944
