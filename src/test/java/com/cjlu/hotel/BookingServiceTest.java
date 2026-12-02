@@ -58,6 +58,17 @@ public class BookingServiceTest {
     }
 
     @Test
+    public void rejectsLatePortionOverlapWhenExistingStayEndsInsideNewRange() {
+        LocalDate checkIn = LocalDate.now().plusDays(1);
+        fixture.context().bookingService().createBooking(
+                guest.getId(), room.getRoomId(), checkIn, checkIn.plusDays(4));
+
+        assertThrows(RoomNotAvailableException.class, () ->
+                fixture.context().bookingService().createBooking(
+                        guest.getId(), room.getRoomId(), checkIn.plusDays(2), checkIn.plusDays(6)));
+    }
+
+    @Test
     public void checkoutCalculatesChargeAndReleasesRoom() {
         LocalDate checkIn = LocalDate.now().plusDays(1);
         Booking booking = fixture.context().bookingService().createBooking(
