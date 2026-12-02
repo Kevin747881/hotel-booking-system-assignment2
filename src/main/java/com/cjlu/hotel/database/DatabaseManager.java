@@ -25,7 +25,6 @@ public final class DatabaseManager {
     private DatabaseManager(String url) {
         this.url = url;
         try {
-            Class.forName("org.apache.derby.jdbc.EmbeddedDriver");
             DriverManager.setLoginTimeout(10);
             if (url.startsWith("jdbc:derby:data/")) {
                 Files.createDirectories(Path.of("data"));

@@ -10,7 +10,7 @@ meaningful business-logic tests.
 ## Requirements
 
 - JDK 17 or newer
-- Maven 3.8 or newer
+- Maven 3.8 or newer, or the included Maven Wrapper
 
 The Derby database and test dependencies are declared in `pom.xml`. The
 database is created automatically on first launch; no Derby service, SQL script
@@ -19,14 +19,14 @@ or manual data setup is required.
 ## Build and test
 
 ```powershell
-mvn clean test
-mvn package
+.\mvnw.cmd clean test
+.\mvnw.cmd package
 ```
 
 To start the desktop application:
 
 ```powershell
-mvn exec:java
+.\mvnw.cmd exec:java
 ```
 
 On first launch the application creates `data/hotel-booking-db` and seeds six
