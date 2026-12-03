@@ -36,7 +36,7 @@ def main() -> None:
     set_cell(cover.cell(3, 1), "Individual project", bold=False)
     set_cell(
         cover.cell(4, 1),
-        "Not applicable - individual project; local .git folder included",
+        "https://github.com/Kevin747881/hotel-booking-system-assignment2",
         bold=False,
     )
 

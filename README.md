@@ -2,6 +2,8 @@
 
 COMP603/ENSE600 Project 2 - Group 79 - individual project
 
+GitHub repository: https://github.com/Kevin747881/hotel-booking-system-assignment2
+
 This project continues the Hotel Booking System from Project 1. It keeps the
 domain model and booking rules, replaces file persistence with Apache Derby
 Embedded, and adds a Swing desktop interface, database integration tests and
