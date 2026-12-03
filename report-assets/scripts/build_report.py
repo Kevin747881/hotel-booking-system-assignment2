@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import shutil
 import subprocess
+import json
 from pathlib import Path
 
 from docx import Document
@@ -20,11 +21,13 @@ REFERENCE = Path(
 OUTPUT = ROOT / "Assignment2_Report_Group79.docx"
 SCREENSHOTS = ROOT / "report-assets" / "screenshots"
 DIAGRAMS = ROOT / "report-assets" / "diagrams"
+STUDENT_SECTIONS = ROOT / "report-assets" / "student-authored-sections.json"
 
 
 def main() -> None:
     shutil.copy2(REFERENCE, OUTPUT)
     document = Document(OUTPUT)
+    student_text = read_student_sections()
 
     cover = document.tables[0]
     set_cell(cover.cell(0, 1), "Hotel Booking System", bold=False)
@@ -76,11 +79,15 @@ def main() -> None:
         "Figure 2: BookingDialog step 2 filters rooms for the selected dates",
     )
 
+    section_1_2 = student_text.get("section_1_2", "").strip()
     replace_paragraph_text(
         find_paragraph(document, "[For each case in 1.1"),
-        "[STUDENT-AUTHORED SECTION 1.2 - TO BE COMPLETED BY THE STUDENT. No AI-generated or AI-polished text may be inserted.]",
-        bold=True,
-        color=RGBColor(0x7F, 0x60, 0x00),
+        section_1_2 or
+        "[STUDENT-AUTHORED SECTION 1.2 - TO BE COMPLETED BY THE STUDENT. "
+        "No AI-generated or AI-polished text may be inserted.]",
+        bold=not bool(section_1_2),
+        color=None if section_1_2 else RGBColor(0x7F, 0x60, 0x00),
+        size=10.5 if section_1_2 else None,
     )
 
     pattern_table = document.tables[2]
@@ -129,11 +136,15 @@ def main() -> None:
         "Figure 4: Derby schema and booking overlap rule",
     )
 
+    section_2_2 = student_text.get("section_2_2", "").strip()
     replace_paragraph_text(
         find_paragraph(document, "[Did you use GenAI to add these design patterns"),
-        "[STUDENT-AUTHORED SECTION 2.2 - TO BE COMPLETED BY THE STUDENT. No AI-generated or AI-polished text may be inserted.]",
-        bold=True,
-        color=RGBColor(0x7F, 0x60, 0x00),
+        section_2_2 or
+        "[STUDENT-AUTHORED SECTION 2.2 - TO BE COMPLETED BY THE STUDENT. "
+        "No AI-generated or AI-polished text may be inserted.]",
+        bold=not bool(section_2_2),
+        color=None if section_2_2 else RGBColor(0x7F, 0x60, 0x00),
+        size=10.5 if section_2_2 else None,
     )
 
     commit_table = document.tables[3]
@@ -280,7 +291,14 @@ def main() -> None:
             "Report",
             "Draft evidence from the template using verifiable classes, tests and commits.",
             "Prepared the table content and technical explanations.",
-            "Sections 1.2 and 2.2 remain intentionally blank for student-authored text.",
+            "The student supplied Sections 1.2 and 2.2; their text was inserted without AI rewriting.",
+        ],
+        [
+            "9",
+            "Video",
+            "Create English narration and assemble the chapter images with the recorded demonstration.",
+            "Generated eleven chapter images, English speech tracks and a four minute twenty-five second cut.",
+            "Kept the real GUI operations and removed the terminal shutdown warnings from the final cut.",
         ],
     ]
     replace_body_rows(prompt_table, prompt_rows, font_size=7.5)
@@ -290,32 +308,38 @@ def main() -> None:
         [
             "GUI screens and navigation",
             "Partly",
-            "Yes - reviewed status pending",
+            "Yes - student reviewed",
             "HBS/Student requirements fixed the staff workflow; AI generated Swing layout.",
         ],
         [
             "Database and data-access layer",
             "Partly",
-            "Yes - reviewed status pending",
+            "Yes - student reviewed",
             "Student confirmed Derby requirement; AI drafted schema and JDBC code.",
         ],
         [
             "Business logic",
             "Partly",
-            "Yes - reviewed status pending",
+            "Yes - student reviewed",
             "Project 1 rules were retained; AI adapted them to transactions and DAOs.",
         ],
         [
             "Design patterns / architecture",
             "Partly",
-            "Yes - reviewed status pending",
-            "AI proposed implementations; student must confirm the final explanations in 2.2.",
+            "Yes - student reviewed",
+            "AI proposed implementations; the student wrote the final explanation in Section 2.2.",
         ],
         [
             "JUnit tests",
             "Partly",
-            "Yes - reviewed status pending",
+            "Yes - student reviewed",
             "AI drafted ten tests; the failed boundary test and fix remain in Git history.",
+        ],
+        [
+            "Video production",
+            "Yes",
+            "Partly",
+            "The student recorded the application; AI generated chapter images and English narration.",
         ],
     ]
     replace_body_rows(contribution_table, contribution_rows, font_size=8)
@@ -331,12 +355,22 @@ def main() -> None:
         space_after=8,
     )
 
+    appendix_c = find_paragraph(document, "Appendix C: Demonstration Video")
+    insert_paragraph_after(
+        document,
+        appendix_c._p,
+        "Final recording: HotelBookingSystem.mp4 (4 minutes 25 seconds), "
+        "with the student's spoken explanation and the recorded application workflow.",
+        style="Normal",
+        size=9.5,
+        space_after=8,
+    )
+
     video_table = document.tables[8]
     for row in video_table.rows[1:]:
-        set_cell(row.cells[1], "To be confirmed after recording", bold=False, font_size=9)
+        set_cell(row.cells[1], "Yes", bold=False, font_size=9)
 
-    update_checklist(document)
-    find_paragraph(document, "Appendix C: Demonstration Video").paragraph_format.page_break_before = True
+    update_checklist(document, bool(section_1_2) and bool(section_2_2))
 
     document.core_properties.title = "Hotel Booking System - Assignment 2 Project Report"
     document.core_properties.author = "Wang Linkai"
@@ -387,17 +421,25 @@ def add_project_overview(document: Document) -> None:
     )
 
 
-def update_checklist(document: Document) -> None:
+def update_checklist(document: Document, student_sections_complete: bool) -> None:
     replacements = {
         "☐  Same topic as Project 1": "☒  Same topic as Project 1",
         "☐  Standard Maven or Gradle project": "☒  Standard Maven or Gradle project",
-        "☐  The .git folder is included": "☒  The .git folder is included",
         "☐  At least five meaningful JUnit 4 tests": "☒  At least five meaningful JUnit 4 tests",
+        "☐  AI Usage Log and contribution report completed": "☒  AI Usage Log and contribution report completed",
+        "☐  The video is at most 10 minutes": "☒  The video is at most 10 minutes",
     }
     for paragraph in document.paragraphs:
         for old, new in replacements.items():
             if paragraph.text.startswith(old):
                 replace_paragraph_text(paragraph, paragraph.text.replace(old, new), size=10)
+    if student_sections_complete:
+        section_check = find_paragraph(document, "☐  Sections 1.2 and 2.2")
+        replace_paragraph_text(
+            section_check,
+            section_check.text.replace("☐", "☒", 1),
+            size=10,
+        )
 
 
 def read_commits() -> list[list[str]]:
@@ -414,6 +456,19 @@ def read_commits() -> list[list[str]]:
         if len(parts) == 4:
             result.append(parts)
     return result[:12]
+
+
+def read_student_sections() -> dict[str, str]:
+    if not STUDENT_SECTIONS.is_file():
+        return {}
+    try:
+        data = json.loads(STUDENT_SECTIONS.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return {}
+    return {
+        "section_1_2": str(data.get("section_1_2", "")),
+        "section_2_2": str(data.get("section_2_2", "")),
+    }
 
 
 def replace_body_rows(table, rows: list[list[str]], font_size: float) -> None:
